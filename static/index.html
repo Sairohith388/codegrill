@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeGrill · Technical interviews on your own code</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="brand"><span class="mark">CG</span> CodeGrill</div>
+  <div class="nav-right">
+    <span class="pill"><span class="dot"></span> Gemini · RAG · Agent</span>
+  </div>
+</nav>
+
+<main>
+  <!-- Screen 1: choose a repo -->
+  <section id="setup" class="page">
+    <div class="page-head">
+      <h1>Start an interview</h1>
+      <p class="muted">Paste a public GitHub repository. CodeGrill reads the code, then interviews you on it and grades each answer against what the code actually does.</p>
+    </div>
+    <div class="card">
+      <label class="label" for="repo-url">Repository URL</label>
+      <p class="hint">Public repositories only, for example https://github.com/user/project</p>
+      <form id="index-form" class="row">
+        <input id="repo-url" type="url" placeholder="https://github.com/you/your-project" required>
+        <button type="submit" class="btn primary">Index repository</button>
+      </form>
+      <div id="index-log" class="log hidden"></div>
+    </div>
+    <div id="repo-list-wrap" class="card hidden">
+      <div class="label">Indexed repositories</div>
+      <p class="hint">Ready to go. Pick one to start immediately.</p>
+      <div id="repo-list" class="repo-list"></div>
+    </div>
+    <div class="steps">
+      <div><b>1</b> Index: the repo is split into functions and embedded into a vector database.</div>
+      <div><b>2</b> Interview: an AI agent searches your code and asks one question at a time.</div>
+      <div><b>3</b> Report: every answer is scored by a separate, evaluated judge.</div>
+    </div>
+  </section>
+
+  <!-- Screen 2: interview -->
+  <section id="interview" class="hidden">
+    <div class="chat-window">
+      <div class="chat-head">
+        <span class="avatar">CG</span>
+        <div class="chat-title">
+          <div><b>CodeGrill Interviewer</b></div>
+          <div class="muted small">Repository: <span id="repo-name"></span> · <span id="progress-text">Starting</span></div>
+        </div>
+        <button id="voice-toggle" class="icon-btn" title="Read questions aloud" type="button">🔊</button>
+      </div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <div id="chat" class="chat"></div>
+      <form id="answer-form" class="composer">
+        <textarea id="answer" rows="2" placeholder="Type or speak your answer…  (Ctrl+Enter to send)"></textarea>
+        <button id="mic-btn" class="icon-btn mic" type="button" title="Speak your answer">🎤</button>
+        <button id="send-btn" class="send" type="submit" title="Send answer">➤</button>
+      </form>
+      <div class="chat-foot">
+        <span id="mic-status" class="muted small"></span>
+        <button type="button" id="quit-btn" class="link-btn">End interview</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: report -->
+  <section id="report" class="page hidden"></section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

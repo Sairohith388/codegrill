@@ -8,7 +8,7 @@ MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
 # ---------- 2. Read the code file you want to be interviewed on ----------
 if len(sys.argv) < 2:
-    print("Usage: python interview.py <your_code_file.py>")
+    print("Usage: python milestones/02_interview.py <your_code_file.py>")
     sys.exit(1)
 
 with open(sys.argv[1], encoding="utf-8") as f:

@@ -1,11 +1,13 @@
 """M4: CodeGrill as an AGENT. The LLM decides which tool to use next; our code just runs the tools."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # so 'common' can be found
 import sys
 import chromadb
 from google.genai import types
 from common import CHAT_MODELS, Grade, ask_llm, client, embed
  
 if len(sys.argv) < 2:
-    print("Usage: python agent.py <repo_name>   (run index_repo.py first)")
+    print("Usage: python milestones/06_agent.py <repo_name>   (run index_repo.py first)")
     sys.exit(1)
 REPO = sys.argv[1]
 collection = chromadb.PersistentClient(path="vector_db").get_collection(REPO)

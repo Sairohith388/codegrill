@@ -1,0 +1,8 @@
+.venv/
+vector_db/
+repos/
+__pycache__/
+.git/
+preview/
+*.pyc
+.env

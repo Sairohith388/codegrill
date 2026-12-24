@@ -1,4 +1,6 @@
 """Step 2 of RAG: interview the candidate about a whole repo, retrieving the relevant code before every turn."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # so 'common' can be found
 import random
 import sys
 import chromadb
@@ -6,7 +8,7 @@ from google.genai import types
 from common import Grade, ask_llm, embed
  
 if len(sys.argv) < 2:
-    print("Usage: python grill_repo.py <repo_name>   (run index_repo.py first)")
+    print("Usage: python milestones/05_grill_repo.py <repo_name>   (run index_repo.py first)")
     sys.exit(1)
 collection = chromadb.PersistentClient(path="vector_db").get_collection(sys.argv[1])
 everything = collection.get()                       # all chunk names, for the "table of contents"

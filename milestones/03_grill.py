@@ -9,7 +9,7 @@ client = genai.Client(http_options=types.HttpOptions(timeout=30_000))
 MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
  
 if len(sys.argv) < 2:
-    print("Usage: python grill.py <your_code_file.py>")
+    print("Usage: python milestones/03_grill.py <your_code_file.py>")
     sys.exit(1)
 with open(sys.argv[1], encoding="utf-8") as f:
     code = f.read()
