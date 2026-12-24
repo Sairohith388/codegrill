@@ -61,8 +61,10 @@ function pickVoice() {
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }  // voices load late
 
+let interviewOver = false;   // once the report is shown, nothing should speak or listen any more
+
 function speak(text) {
-  if (!voiceOn || !("speechSynthesis" in window)) return;
+  if (interviewOver || !voiceOn || !("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const clean = text.replace(/`/g, "").replace(/_/g, " ").replace(/\(\)/g, "");  // read code names naturally
   const u = new SpeechSynthesisUtterance(clean);
@@ -149,13 +151,14 @@ async function startInterview(repo) {
 }
 
 function setBusy(busy) {
-  $("send-btn").disabled = busy; $("answer").disabled = busy;
+  $("send-btn").disabled = busy || interviewOver; $("answer").disabled = busy || interviewOver;
   document.querySelector(".thinking")?.remove();
   if (busy) add("thinking", "<i></i><i></i><i></i>");
   else $("answer").focus();
 }
 
 function render(events) {
+  const ending = events.some((ev) => ev.type === "report");   // don't read out questions if we're about to finish
   for (const ev of events) {
     if (ev.type === "search") add("trace", `Searched the code: ${ev.found.map(safeText).join(", ")}`);
     if (ev.type === "question") {
@@ -163,7 +166,7 @@ function render(events) {
       add("meta", `Interviewer · Question ${ev.number} of ${ev.total} · ${now()}`);
       $("progress-bar").style.width = `${((ev.number - 1) / ev.total) * 100}%`;
       $("progress-text").textContent = `Question ${ev.number} of ${ev.total}`;
-      speak(ev.text);
+      if (!ending) speak(ev.text);
     }
     if (ev.type === "grade")
       add("grade", `<span class="badge ${scoreClass(ev.score)}">${ev.score}/10</span><span>${safeText(ev.reason)}</span>`);
@@ -194,7 +197,11 @@ $("quit-btn").onclick = () => sendAnswer("quit");
 // ================= SCREEN 3: report =================
 function showReport(r) {
   $("progress-bar").style.width = "100%";
+  interviewOver = true;
+  if (listening) recognizer.stop();                          // turn the mic off
+  $("send-btn").disabled = true; $("answer").disabled = true; $("mic-btn").disabled = true;
   speechSynthesis.cancel();
+  setTimeout(() => speechSynthesis.cancel(), 300);          // some browsers ignore the first cancel
   const overall = r.overall ?? 0;
   const color = `var(--${scoreClass(overall)})`;
   $("report").innerHTML = `

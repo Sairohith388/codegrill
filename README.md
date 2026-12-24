@@ -3,8 +3,10 @@ title: CodeGrill
 emoji: 🎙️
 colorFrom: blue
 colorTo: gray
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: 6.34.0
+python_version: "3.12"
+app_file: app.py
 pinned: false
 ---
 
@@ -12,7 +14,7 @@ pinned: false
 
 Paste a GitHub repo. CodeGrill reads the code, then an AI **agent** interviews you about it by voice or text, follows up when your answer is vague, and **grades every answer against what the code actually does**.
 
-**Live demo:** _add your Hugging Face Space link here_ · **Demo video:** _add link here_
+**Live demo:** [huggingface.co/spaces/slize38/codegrill](https://huggingface.co/spaces/slize38/codegrill) · **Demo video:** _add link here_
 
 ![Interview screen](preview/interview.png)
 

@@ -55,6 +55,7 @@ Repo table of contents:
         self.pending = None          # the ask_candidate call we're waiting to answer
         self.steps = 0
         self.report = None
+        self.finished = False        # True once the candidate quits or all questions are done
 
     # ---------- tools ----------
     def search_code(self, query):
@@ -85,8 +86,13 @@ Repo table of contents:
 
     def _run(self):
         """Run think -> act -> observe until the agent asks a question or ends the interview."""
+        finished_steps = 0
         while self.steps < MAX_STEPS and not self.report:
             self.steps += 1
+            if self.finished:
+                finished_steps += 1
+                if finished_steps > 3:   # give the model 3 chances to call end_interview, then stop
+                    break
             response = self._think()
             if response is None:
                 self.events.append({"type": "error", "message": "All AI models are busy. Try again in a minute."})
@@ -107,6 +113,11 @@ Repo table of contents:
                 else:
                     output = getattr(self, call.name)(**call.args)
                 replies.append(types.Part.from_function_response(name=call.name, response={"result": output}, id=call.id))
+            if ask and self.finished and not self.report:
+                # The interview is over, but the model tried to ask another question. Refuse it.
+                output = {"error": "The interview is over. Do not ask more questions. Call end_interview now."}
+                replies.append(types.Part.from_function_response(name="ask_candidate", response={"result": output}, id=ask.id))
+                ask = None
             if ask and not self.report:
                 # PAUSE: remember this call, show the question, and wait for the browser.
                 self.pending = (ask, replies)
@@ -115,7 +126,10 @@ Repo table of contents:
                 return
             self.history.append(types.Content(role="user", parts=replies))
         if not self.report:
-            self.events.append({"type": "error", "message": "The agent hit its safety limit of steps."})
+            if self.finished:   # guardrail: the model never wrapped up, so we write the report ourselves
+                self.end_interview("Interview finished.", "See the question breakdown.", "See the question breakdown.")
+            else:
+                self.events.append({"type": "error", "message": "The agent hit its safety limit of steps."})
 
     # ---------- public API used by the web server ----------
     def start(self):
@@ -129,6 +143,7 @@ Repo table of contents:
         self.pending = None
         question = call.args["question"]
         if text.strip().lower() == "quit":
+            self.finished = True
             result = {"answer": "(candidate ended the interview)", "instruction": "Call end_interview now."}
         else:
             grade = judge("\n\n".join(self.last_code), question, text)
@@ -136,8 +151,11 @@ Repo table of contents:
                 self.results.append((question, grade))
                 self.events.append({"type": "grade", "score": grade.score, "verdict": grade.verdict,
                                     "reason": grade.reason})
-                result = {"answer": text, "score": grade.score, "grader_reason": grade.reason,
-                          "questions_left": MAX_QUESTIONS - len(self.results)}
+                left = MAX_QUESTIONS - len(self.results)
+                result = {"answer": text, "score": grade.score, "grader_reason": grade.reason, "questions_left": left}
+                if left <= 0:
+                    self.finished = True
+                    result["instruction"] = "That was the last question. Call end_interview now."
             else:
                 result = {"answer": text, "grade": "unavailable"}
         replies.append(types.Part.from_function_response(name="ask_candidate", response={"result": result}, id=call.id))
